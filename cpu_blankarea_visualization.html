@@ -21,19 +21,18 @@
 </head>
 <body style="margin:0;padding:16px;background:transparent;">
 
-<h2 class="sr-only">FlexView 선행 연구 3차원 공백 분석 — X 시점 추적, Y 디스플레이 기하, Z 보정 목적 인터랙티브 큐브</h2>
+<h2 class="sr-only">FlexView 선행 연구 3차원 공백 분석 — X 추적 방식, Y 디스플레이, Z 렌더링 인터랙티브 큐브</h2>
 <div id="mwrap"><canvas id="mc"></canvas><div id="mtt"></div></div>
 
 <div class="maxis">
-  X: 시점 추적 방식 &nbsp;·&nbsp; Y: 디스플레이 기하 &nbsp;·&nbsp; Z: 보정 목적 &nbsp;|&nbsp; 드래그로 회전 · 셀 클릭 시 상세 조회
+  X: 추적 방식 &nbsp;·&nbsp; Y: 디스플레이 &nbsp;·&nbsp; Z: 렌더링 &nbsp;|&nbsp; 드래그로 회전 · 셀 클릭 시 상세 조회
 </div>
 
 <div class="mleg">
   <div class="mli"><div class="mld" style="background:#1D9E75;"></div>선행 연구 충분</div>
   <div class="mli"><div class="mld" style="background:#BA7517;"></div>부분적·제한적</div>
   <div class="mli"><div class="mld" style="background:#D85A30;"></div>공백</div>
-  <div class="mli"><div class="mld" style="background:#E04020;outline:2px solid #FF6040;outline-offset:-1px;"></div>FlexView 핵심 공백</div>
-  <div class="mli"><div class="mld" style="background:#D4537E;"></div>주요 플레이어 선점</div>
+  <div class="mli"><div class="mld" style="background:#E04020;outline:2px solid #FF6040;outline-offset:-1px;"></div>핵심 공백</div>
   <div class="mli"><div class="mld" style="background:#B4B2A9;opacity:.35;border:.5px solid #888780;"></div>N/A</div>
 </div>
 
@@ -63,33 +62,33 @@ const SC = [0x1D9E75, 0xBA7517, 0xD85A30, 0xE04020, 0xD4537E, dark ? 0x3a3a38 : 
 const SO = [0.93, 0.88, 0.88, 1.0, 0.90, 0.2];
 
 // [x, y, z, status, title, ref]
-// x: 0=없음 1=HW 2=카메라  /  y: 0=평면 1=비평면 2=폴더블  /  z: 0=3D 1=2DUI 2=색상
+// x: 0=없음 1=HW 2=카메라  /  y: 0=평면 1=비평면 2=폴더블  /  z: 0=3D 1=2D 2=기타
 const DATA = [
-  [0,0,0, 0, '기본 3D 렌더링', '표준 파이프라인'],
+  [0,0,0, 0, '기본 3D 렌더링', '특허 다수'],
   [1,0,0, 0, 'Fish Tank VR', "Ware CHI'93 / pCubee CHI'10"],
-  [2,0,0, 0, 'Dynamic Anamorphosis', 'Grau 2010 / Intel US10867164'],
+  [2,0,0, 0, 'Samsung Odyssey 3D', 'Samsung Odyssey 3D'],
   [0,1,0, 0, '곡면 모니터 렌더링', 'Springer 2018 / TU Wien 2024'],
-  [1,1,0, 0, 'CAVE / Multiplanar', "CHI'12 / Curved FTVR 2017"],
+  [1,1,0, 0, '관련 특허군이 점령', "CAVE / Multiplanar"],
   [2,1,0, 1, '일부 연구 존재', 'TU Wien 2024 / Spheree'],
   [0,2,0, 1, '홀로그램 보정', 'US12536931'],
-  [1,2,0, 1, 'Foldable3D', '인터랙션 목적'],
+  [1,2,0, 1, 'Foldable3D', '연구 수준'],
   [2,2,0, 2, '공백', '관련 연구 없음'],
   [0,0,1, 1, '뷰어 오프셋 보정', 'US20140092142'],
-  [1,0,1, 5, '—', ''],
+  [1,0,1, 2, '공백', '관련 연구 없음'],
   [2,0,1, 1, '핸드헬드 UPR', 'Adaptive UPR 2017 (AR 전용)'],
-  [0,1,1, 5, '—', ''],
-  [1,1,1, 5, '—', ''],
+  [0,1,1, 2, '공백', '관련 연구 없음'],
+  [1,1,1, 2, '공백', '관련 연구 없음'],
   [2,1,1, 1, 'PerspectAR', "CHI'25 — AR 오버레이"],
   [0,2,1, 1, 'UI 재배치만', 'One UI (기하 보정 아님)'],
-  [1,2,1, 5, '—', ''],
+  [1,2,1, 2, '공백', '관련 연구 없음'],
   [2,2,1, 3, 'FlexView — 핵심 공백', '학술 없음 / 특허 없음'],
   [0,0,2, 0, 'OLED 픽셀 보정', 'LUT 기반'],
-  [1,0,2, 5, '—', ''], [2,0,2, 5, '—', ''],
+  [1,0,2, 2, '공백', '관련 연구 없음'], [2,0,2, 2, '공백', '관련 연구 없음'],
   [0,1,2, 0, '시야각 색상 보정', '커브드 OLED 표준'],
-  [1,1,2, 5, '—', ''], [2,1,2, 5, '—', ''],
+  [1,1,2, 2, '공백', '관련 연구 없음'], [2,1,2, 2, '공백', '관련 연구 없음'],
   [0,2,2, 0, '힌지 각도 보정', 'US11741871'],
-  [1,2,2, 5, '—', ''],
-  [2,2,2, 4, 'Apple US11817065', '선점 — 색상/휘도만'],
+  [1,2,2, 2, '공백', '관련 연구 없음'],
+  [2,2,2, 0, 'Apple US11817065', '선점 — 색상/휘도만'],
 ];
 
 const grp = new THREE.Group();
@@ -151,12 +150,12 @@ function createSprites() {
   ['평면', '비평면', '폴더블'].forEach((t, i) => {
     const s = mkSpr(t, .8); s.position.set(-2.0, (i - 1) * ST, -1.65); grp.add(s);
   });
-  ['3D', '2D UI', '색상'].forEach((t, i) => {
+  ['3D', '2D', '기타'].forEach((t, i) => {
     const s = mkSpr(t, .8); s.position.set(1.85, -1.82, (i - 1) * ST); grp.add(s);
   });
-  const axX = mkSpr('← X: 시점 추적 →', 0.9); axX.position.set(0, -2.2, -1.65); grp.add(axX);
-  const axY = mkSpr('Y: 디스플레이 기하', 0.9); axY.position.set(-2.4, 0, -1.65); grp.add(axY);
-  const axZ = mkSpr('Z: 보정 목적 →', 0.9); axZ.position.set(1.85, -2.2, 0); grp.add(axZ);
+  const axX = mkSpr('X: 추적 방식', 0.9); axX.position.set(0, -2.2, -1.65); grp.add(axX);
+  const axY = mkSpr('Y: 디스플레이', 0.9); axY.position.set(-2.4, 0, -1.65); grp.add(axY);
+  const axZ = mkSpr('Z: 렌더링', 0.9); axZ.position.set(1.85, -2.2, 0); grp.add(axZ);
 }
 
 // 폰트 로드 대기 후 스프라이트 생성
@@ -196,19 +195,6 @@ window.addEventListener('mousemove', e => {
   }
 });
 
-mc.addEventListener('click', e => {
-  const r = mc.getBoundingClientRect();
-  mv.x = ((e.clientX - r.left) / r.width) * 2 - 1;
-  mv.y = -((e.clientY - r.top) / r.height) * 2 + 1;
-  rc.setFromCamera(mv, cam);
-  const hits = rc.intersectObjects(meshes);
-  if (!hits.length) return;
-  const d = hits[0].object.userData;
-  if (d.s === 3) sendPrompt('FlexView 핵심 공백의 신규성을 3축 매트릭스 기준으로 정리하고 특허 전략을 제안해줘');
-  else if (d.s === 4) sendPrompt('Apple US11817065와 FlexView의 차이를 분석하고 특허 회피 전략을 제안해줘');
-  else if (d.s !== 5 && d.title !== '—') sendPrompt(d.title + ' 선행 연구를 자세히 설명해줘');
-});
-
 mc.addEventListener('touchstart', e => { if (e.touches.length === 1) { drag = true; auto = false; px = e.touches[0].clientX; py = e.touches[0].clientY; } }, { passive: true });
 mc.addEventListener('touchmove', e => {
   e.preventDefault();
@@ -228,7 +214,7 @@ grp.rotation.x = 0.24;
 
 function loop() {
   requestAnimationFrame(loop);
-  if (auto) grp.rotation.y += 0.0024;
+//  if (auto) grp.rotation.y += 0.0024;  돌음
   if (gapMesh) {
     const p = Math.sin(Date.now() * 0.003) * 0.5 + 0.5;
     gapMesh.material.emissiveIntensity = p * 0.6;
