@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500&display=swap');
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+#mc{width:100%;height:480px;display:block;border-radius:12px;cursor:grab;touch-action:none;}
+#mwrap{position:relative;line-height:0;}
+#mtt{position:absolute;padding:7px 12px;background:#fff;border:.5px solid #ddd;border-radius:8px;font-size:12px;line-height:1.5;pointer-events:none;display:none;max-width:210px;z-index:10;font-family:'Noto Sans KR',sans-serif;}
+.mleg{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;}
+.mli{display:flex;align-items:center;gap:5px;font-size:11px;color:#5f5e5a;font-family:'Noto Sans KR',sans-serif;}
+.mld{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+.maxis{font-size:11px;color:#888780;margin-top:6px;font-family:'Noto Sans KR',sans-serif;}
+@media(prefers-color-scheme:dark){
+  #mtt{background:#1a1a18;border-color:#444;color:#e0dfd8;}
+  .mli{color:#aaa89e;}
+  .maxis{color:#666664;}
+}
+</style>
+</head>
+<body style="margin:0;padding:16px;background:transparent;">
+
+<h2 class="sr-only">FlexView 선행 연구 3차원 공백 분석 — X 시점 추적, Y 디스플레이 기하, Z 보정 목적 인터랙티브 큐브</h2>
+<div id="mwrap"><canvas id="mc"></canvas><div id="mtt"></div></div>
+
+<div class="maxis">
+  X: 시점 추적 방식 &nbsp;·&nbsp; Y: 디스플레이 기하 &nbsp;·&nbsp; Z: 보정 목적 &nbsp;|&nbsp; 드래그로 회전 · 셀 클릭 시 상세 조회
+</div>
+
+<div class="mleg">
+  <div class="mli"><div class="mld" style="background:#1D9E75;"></div>선행 연구 충분</div>
+  <div class="mli"><div class="mld" style="background:#BA7517;"></div>부분적·제한적</div>
+  <div class="mli"><div class="mld" style="background:#D85A30;"></div>공백</div>
+  <div class="mli"><div class="mld" style="background:#E04020;outline:2px solid #FF6040;outline-offset:-1px;"></div>FlexView 핵심 공백</div>
+  <div class="mli"><div class="mld" style="background:#D4537E;"></div>주요 플레이어 선점</div>
+  <div class="mli"><div class="mld" style="background:#B4B2A9;opacity:.35;border:.5px solid #888780;"></div>N/A</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const mc = document.getElementById('mc');
+const mtt = document.getElementById('mtt');
+const dark = matchMedia('(prefers-color-scheme:dark)').matches;
+const W = mc.clientWidth || 680, H = mc.clientHeight || 480;
+
+const renderer = new THREE.WebGLRenderer({ canvas: mc, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(W, H, false);
+renderer.setClearColor(dark ? 0x1a1a18 : 0xf0ede6, 1);
+
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(38, W / H, 0.1, 100);
+cam.position.set(5.8, 4.5, 5.8);
+cam.lookAt(0, 0.3, 0);
+
+scene.add(new THREE.AmbientLight(0xffffff, dark ? 0.5 : 0.7));
+const sun = new THREE.DirectionalLight(0xffffff, dark ? 0.7 : 0.9);
+sun.position.set(7, 10, 6);
+scene.add(sun);
+
+const SC = [0x1D9E75, 0xBA7517, 0xD85A30, 0xE04020, 0xD4537E, dark ? 0x3a3a38 : 0xD3D1C7];
+const SO = [0.93, 0.88, 0.88, 1.0, 0.90, 0.2];
+
+// [x, y, z, status, title, ref]
+// x: 0=없음 1=HW 2=카메라  /  y: 0=평면 1=비평면 2=폴더블  /  z: 0=3D 1=2DUI 2=색상
+const DATA = [
+  [0,0,0, 0, '기본 3D 렌더링', '표준 파이프라인'],
+  [1,0,0, 0, 'Fish Tank VR', "Ware CHI'93 / pCubee CHI'10"],
+  [2,0,0, 0, 'Dynamic Anamorphosis', 'Grau 2010 / Intel US10867164'],
+  [0,1,0, 0, '곡면 모니터 렌더링', 'Springer 2018 / TU Wien 2024'],
+  [1,1,0, 0, 'CAVE / Multiplanar', "CHI'12 / Curved FTVR 2017"],
+  [2,1,0, 1, '일부 연구 존재', 'TU Wien 2024 / Spheree'],
+  [0,2,0, 1, '홀로그램 보정', 'US12536931'],
+  [1,2,0, 1, 'Foldable3D', '인터랙션 목적'],
+  [2,2,0, 2, '공백', '관련 연구 없음'],
+  [0,0,1, 1, '뷰어 오프셋 보정', 'US20140092142'],
+  [1,0,1, 5, '—', ''],
+  [2,0,1, 1, '핸드헬드 UPR', 'Adaptive UPR 2017 (AR 전용)'],
+  [0,1,1, 5, '—', ''],
+  [1,1,1, 5, '—', ''],
+  [2,1,1, 1, 'PerspectAR', "CHI'25 — AR 오버레이"],
+  [0,2,1, 1, 'UI 재배치만', 'One UI (기하 보정 아님)'],
+  [1,2,1, 5, '—', ''],
+  [2,2,1, 3, 'FlexView — 핵심 공백', '학술 없음 / 특허 없음'],
+  [0,0,2, 0, 'OLED 픽셀 보정', 'LUT 기반'],
+  [1,0,2, 5, '—', ''], [2,0,2, 5, '—', ''],
+  [0,1,2, 0, '시야각 색상 보정', '커브드 OLED 표준'],
+  [1,1,2, 5, '—', ''], [2,1,2, 5, '—', ''],
+  [0,2,2, 0, '힌지 각도 보정', 'US11741871'],
+  [1,2,2, 5, '—', ''],
+  [2,2,2, 4, 'Apple US11817065', '선점 — 색상/휘도만'],
+];
+
+const grp = new THREE.Group();
+scene.add(grp);
+const meshes = [];
+let gapMesh = null;
+const SZ = 0.68, ST = 1.0;
+
+DATA.forEach(([x, y, z, s, title, ref]) => {
+  const geo = new THREE.BoxGeometry(SZ, SZ, SZ);
+  const mat = new THREE.MeshLambertMaterial({ color: SC[s], transparent: true, opacity: SO[s] });
+  if (s === 3) { mat.emissive = new THREE.Color(0x992010); mat.emissiveIntensity = 0.35; }
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set((x - 1) * ST, (y - 1) * ST, (z - 1) * ST);
+  m.userData = { s, title, ref, x, y, z };
+  grp.add(m);
+  meshes.push(m);
+  if (s === 3) gapMesh = m;
+  if (s !== 5) {
+    const eg = new THREE.EdgesGeometry(geo);
+    const em = new THREE.LineBasicMaterial({ color: dark ? 0x222220 : 0xffffff, opacity: .25, transparent: true });
+    const ew = new THREE.LineSegments(eg, em);
+    ew.position.copy(m.position);
+    grp.add(ew);
+  }
+});
+
+const bbox = new THREE.LineSegments(
+  new THREE.EdgesGeometry(new THREE.BoxGeometry(3.1, 3.1, 3.1)),
+  new THREE.LineBasicMaterial({ color: dark ? 0x555553 : 0xB4B2A9, opacity: .55, transparent: true })
+);
+grp.add(bbox);
+
+// -------------------------------------------------------------------
+// Sprite 생성 — 폰트 로드 후에 실행
+// -------------------------------------------------------------------
+const KR_FONT = "'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+
+function mkSpr(txt, scale = 1) {
+  const fontSize = Math.round(22 * scale);
+  const cw = 380, ch = 64;
+  const c = document.createElement('canvas');
+  c.width = cw; c.height = ch;
+  const ctx = c.getContext('2d');
+  ctx.font = `500 ${fontSize}px ${KR_FONT}`;
+  ctx.fillStyle = dark ? '#aaa89e' : '#3d3d3a';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(txt, 4, ch / 2);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
+  sp.scale.set(1.6 * scale, 0.3 * scale, 1);
+  sp.renderOrder = 999;
+  return sp;
+}
+
+function createSprites() {
+  ['없음', 'HW', '카메라'].forEach((t, i) => {
+    const s = mkSpr(t, .8); s.position.set((i - 1) * ST, -1.82, -1.65); grp.add(s);
+  });
+  ['평면', '비평면', '폴더블'].forEach((t, i) => {
+    const s = mkSpr(t, .8); s.position.set(-2.0, (i - 1) * ST, -1.65); grp.add(s);
+  });
+  ['3D', '2D UI', '색상'].forEach((t, i) => {
+    const s = mkSpr(t, .8); s.position.set(1.85, -1.82, (i - 1) * ST); grp.add(s);
+  });
+  const axX = mkSpr('← X: 시점 추적 →', 0.9); axX.position.set(0, -2.2, -1.65); grp.add(axX);
+  const axY = mkSpr('Y: 디스플레이 기하', 0.9); axY.position.set(-2.4, 0, -1.65); grp.add(axY);
+  const axZ = mkSpr('Z: 보정 목적 →', 0.9); axZ.position.set(1.85, -2.2, 0); grp.add(axZ);
+}
+
+// 폰트 로드 대기 후 스프라이트 생성
+document.fonts.load(`500 22px 'Noto Sans KR'`)
+  .then(createSprites)
+  .catch(createSprites); // 폴백: 시스템 폰트로라도 그림
+
+// -------------------------------------------------------------------
+// 마우스 / 터치 인터랙션
+// -------------------------------------------------------------------
+let drag = false, px = 0, py = 0, auto = true;
+mc.addEventListener('mousedown', e => { drag = true; auto = false; px = e.clientX; py = e.clientY; mc.style.cursor = 'grabbing'; });
+window.addEventListener('mouseup', () => { drag = false; mc.style.cursor = 'grab'; setTimeout(() => auto = true, 4000); });
+
+const rc = new THREE.Raycaster(), mv = new THREE.Vector2();
+
+window.addEventListener('mousemove', e => {
+  if (drag) {
+    grp.rotation.y += (e.clientX - px) * 0.008;
+    grp.rotation.x = Math.max(-.75, Math.min(.75, grp.rotation.x + (e.clientY - py) * 0.006));
+    px = e.clientX; py = e.clientY;
+  }
+  const r = mc.getBoundingClientRect();
+  mv.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+  mv.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+  rc.setFromCamera(mv, cam);
+  const hits = rc.intersectObjects(meshes);
+  if (hits.length && hits[0].object.userData.s !== 5 && hits[0].object.userData.title !== '—') {
+    const d = hits[0].object.userData;
+    mtt.innerHTML = `<strong>${d.title}</strong>${d.ref ? `<br><span style="font-size:11px;opacity:.75">${d.ref}</span>` : ''}`;
+    const tx = e.clientX - r.left + 14;
+    mtt.style.left = (tx + 215 > r.width ? tx - 230 : tx) + 'px';
+    mtt.style.top = Math.max(4, e.clientY - r.top - 22) + 'px';
+    mtt.style.display = 'block';
+  } else {
+    mtt.style.display = 'none';
+  }
+});
+
+mc.addEventListener('click', e => {
+  const r = mc.getBoundingClientRect();
+  mv.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+  mv.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+  rc.setFromCamera(mv, cam);
+  const hits = rc.intersectObjects(meshes);
+  if (!hits.length) return;
+  const d = hits[0].object.userData;
+  if (d.s === 3) sendPrompt('FlexView 핵심 공백의 신규성을 3축 매트릭스 기준으로 정리하고 특허 전략을 제안해줘');
+  else if (d.s === 4) sendPrompt('Apple US11817065와 FlexView의 차이를 분석하고 특허 회피 전략을 제안해줘');
+  else if (d.s !== 5 && d.title !== '—') sendPrompt(d.title + ' 선행 연구를 자세히 설명해줘');
+});
+
+mc.addEventListener('touchstart', e => { if (e.touches.length === 1) { drag = true; auto = false; px = e.touches[0].clientX; py = e.touches[0].clientY; } }, { passive: true });
+mc.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (drag && e.touches.length === 1) {
+    grp.rotation.y += (e.touches[0].clientX - px) * 0.008;
+    grp.rotation.x = Math.max(-.75, Math.min(.75, grp.rotation.x + (e.touches[0].clientY - py) * 0.006));
+    px = e.touches[0].clientX; py = e.touches[0].clientY;
+  }
+}, { passive: false });
+mc.addEventListener('touchend', () => { drag = false; setTimeout(() => auto = true, 4000); });
+
+// -------------------------------------------------------------------
+// 애니메이션 루프
+// -------------------------------------------------------------------
+grp.rotation.y = -0.38;
+grp.rotation.x = 0.24;
+
+function loop() {
+  requestAnimationFrame(loop);
+  if (auto) grp.rotation.y += 0.0024;
+  if (gapMesh) {
+    const p = Math.sin(Date.now() * 0.003) * 0.5 + 0.5;
+    gapMesh.material.emissiveIntensity = p * 0.6;
+    const sc = 1 + p * 0.06;
+    gapMesh.scale.set(sc, sc, sc);
+  }
+  renderer.render(scene, cam);
+}
+loop();
+</script>
+</body>
+</html>
